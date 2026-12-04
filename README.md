@@ -61,6 +61,17 @@ pnpm add @cmts-dev/carmentis-relay-client
 yarn add @cmts-dev/carmentis-relay-client
 ```
 
+### Claude Code skill
+
+The package ships a [Claude Code skill](https://docs.claude.com/en/docs/claude-code/skills)
+that teaches Claude how to integrate the client correctly (handler order, acknowledgements,
+`close()` vs `disconnect()`, resuming after a restart…). To enable it in your project:
+
+```bash
+mkdir -p .claude/skills
+cp -r node_modules/@cmts-dev/carmentis-relay-client/skills/carmentis-relay-client .claude/skills/
+```
+
 ## Usage
 
 ### Node.js / bundlers (ESM & CommonJS)

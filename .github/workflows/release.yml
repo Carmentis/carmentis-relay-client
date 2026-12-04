@@ -7,10 +7,10 @@ on:
       - master
 
 permissions:
-  contents: write
-  issues: write
-  pull-requests: write
-  id-token: write
+  contents: write # to create the release and the tag
+  issues: write # to comment on released issues
+  pull-requests: write # to comment on released pull requests
+  id-token: write # to publish on npm with trusted publishing (OIDC) and provenance
 
 jobs:
   release:
@@ -25,15 +25,16 @@ jobs:
           persist-credentials: false
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v3
+        uses: pnpm/action-setup@v4
         with:
-          version: 8
+          version: 10
 
+      # semantic-release 25 requires Node.js ^22.14.0 || >=24.10.0. No `registry-url`:
+      # authentication to npm goes through trusted publishing, not an .npmrc token.
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
-          registry-url: 'https://registry.npmjs.org'
+          node-version: '24'
           cache: 'pnpm'
 
       - name: Install dependencies
@@ -52,9 +53,10 @@ jobs:
       - name: Run tests
         run: pnpm test
 
+      # No NPM_TOKEN: @semantic-release/npm exchanges the GitHub OIDC token for a
+      # short-lived npm token. The trusted publisher must be configured on npmjs.com
+      # (package settings > Trusted Publisher > GitHub Actions, workflow `release.yml`).
       - name: Release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: pnpm exec semantic-release
